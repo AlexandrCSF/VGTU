@@ -1,0 +1,98 @@
+@startuml
+title Диаграмма вариантов использования ЭИОС ВГТУ
+
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+
+' Акторы системы
+actor "Студент" as Student
+actor "Преподаватель" as Teacher
+actor "Администратор ЭИОС" as Admin
+actor "Методист учебного отдела" as Methodist
+
+' Внешние системы
+actor "Система учёта\nконтингента" as Registry
+actor "Корпоративная система\nучётных записей" as SSO
+
+rectangle "ЭИОС ВГТУ" {
+
+    ' Функции студента
+    usecase "Просматривать учебные\nматериалы" as UC1
+    usecase "Сдавать учебные\nработы" as UC2
+    usecase "Проходить онлайн-\nтестирование" as UC3
+    usecase "Просматривать оценки\nи статусы проверки" as UC4
+    usecase "Просматривать календарь\nдедлайнов" as UC5
+    usecase "Просматривать объявления\nи сообщения" as UC6
+    usecase "Получать уведомления\nо дедлайнах и оценках" as UC7
+
+    ' Функции преподавателя
+    usecase "Размещать и обновлять\nматериалы курса" as UC8
+    usecase "Создавать и копировать\nструктуру курса" as UC9
+    usecase "Принимать и скачивать\nработы студентов" as UC10
+    usecase "Проверять работы" as UC11
+    usecase "Выставлять оценки и вести\nэлектронный журнал" as UC12
+    usecase "Создавать и проводить\nтестирование" as UC13
+    usecase "Выгружать журнал и\nведомости в Excel" as UC14
+    usecase "Просматривать аналитику\nуспеваемости группы" as UC15
+    usecase "Публиковать объявления\nи отвечать студентам" as UC16
+
+    ' Функции администратора
+    usecase "Создавать и сопровождать\nучётные записи" as UC17
+    usecase "Назначать роли и\nправа доступа" as UC18
+    usecase "Создавать курсы и назначать\nпреподавателей" as UC19
+    usecase "Синхронизировать данные\nконтингента" as UC20
+    usecase "Выполнять единый вход\n(SSO)" as UC21
+    usecase "Обрабатывать обращения\nпользователей" as UC22
+    usecase "Контролировать состояние\nи нагрузку системы" as UC23
+
+    ' Функции методиста
+    usecase "Контролировать успеваемость\nпо группам" as UC24
+    usecase "Формировать стандартные\nотчёты" as UC25
+    usecase "Выявлять группы риска" as UC26
+    usecase "Выгружать отчёты\nв Excel" as UC27
+}
+
+' Связи студента
+Student -- UC1
+Student -- UC2
+Student -- UC3
+Student -- UC4
+Student -- UC5
+Student -- UC6
+Student -- UC7
+
+' Связи преподавателя
+Teacher -- UC1
+Teacher -- UC8
+Teacher -- UC9
+Teacher -- UC10
+Teacher -- UC11
+Teacher -- UC12
+Teacher -- UC13
+Teacher -- UC14
+Teacher -- UC15
+Teacher -- UC16
+
+' Связи администратора
+Admin -- UC17
+Admin -- UC18
+Admin -- UC19
+Admin -- UC20
+Admin -- UC21
+Admin -- UC22
+Admin -- UC23
+
+' Связи методиста
+Methodist -- UC24
+Methodist -- UC25
+Methodist -- UC26
+Methodist -- UC27
+
+' Внешние интеграции
+Registry -- UC20
+SSO -- UC21
+
+@enduml

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЭИОС ВГТУ — презентационная версия прототипа интерфейса</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: #eef1f5; color: #2b2f36; }
+  .note { font-size: 12px; color: #7a828e; font-style: italic; margin-bottom: 10px; }
+  .wf-banner { background: #fff7dc; border: 1px dashed #d9c26a; color: #6b5d1f; border-radius: 6px; padding: 8px 12px; font-size: 12.5px; margin-bottom: 14px; }
+
+  .proto-top { background: #22303f; color: #fff; display: flex; align-items: center; gap: 24px; padding: 10px 18px; flex-wrap: wrap; }
+  .proto-title { font-weight: 600; font-size: 14px; }
+  .roles { display: flex; gap: 6px; flex-wrap: wrap; }
+  .role-btn { background: #33455a; color: #d7e0ea; border: 1px solid #465a72; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .role-btn:hover { background: #3d5470; }
+  .role-btn.active { background: #4a90d9; border-color: #4a90d9; color: #fff; }
+
+  .layout { display: flex; min-height: calc(100vh - 46px); }
+  .sidebar { width: 230px; background: #fff; border-right: 1px solid #d8dee6; padding: 14px; flex-shrink: 0; }
+  .sidebar-cap { font-size: 12px; color: #7a828e; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 10px; }
+  .sidebar nav a { display: block; padding: 7px 10px; border-radius: 6px; font-size: 13px; color: #2b2f36; cursor: pointer; margin-bottom: 2px; }
+  .sidebar nav a:hover { background: #eef3f9; }
+  .sidebar nav a.active { background: #e3eefb; color: #1d4e89; font-weight: 600; }
+  .legend { margin-top: 18px; font-size: 11.5px; color: #7a828e; border-top: 1px solid #e4e8ee; padding-top: 10px; line-height: 1.5; }
+  .legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+  .stage { flex: 1; padding: 18px 22px; max-width: 1150px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  h1 { font-size: 21px; margin-bottom: 4px; }
+  h2 { font-size: 16px; margin-bottom: 12px; }
+  h3 { font-size: 13.5px; margin-bottom: 8px; color: #424a56; }
+  .sub { color: #7a828e; font-size: 13px; margin-bottom: 16px; }
+
+  .card { background: #fff; border: 1px solid #d8dee6; border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .grid2, .grid3 { grid-template-columns: 1fr; } .layout { flex-direction: column; } .sidebar { width: auto; } }
+
+  .ph { border: 1px dashed #b6c0cc; border-radius: 6px; color: #8b95a1; background: #f6f8fa; display: flex; align-items: center; justify-content: center; font-size: 12px; text-align: center; }
+  .ph.logo { width: 84px; height: 48px; margin: 0 auto 12px; }
+
+  .btn { display: inline-block; background: #2f5b94; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+  .btn:hover { background: #3a6cab; }
+  .btn-sec { display: inline-block; background: #fff; color: #2f5b94; border: 1px solid #2f5b94; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  .btn-sec:hover { background: #eef3f9; }
+  .btn-ghost { display: inline-block; background: #f1f4f8; color: #55606d; border: 1px solid #d8dee6; border-radius: 6px; padding: 7px 12px; font-size: 12.5px; cursor: default; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  .badge { display: inline-block; border-radius: 10px; font-size: 11.5px; padding: 2px 10px; background: #e6ebf1; color: #4d5a68; }
+  .badge.accent { background: #dcebff; color: #1d4e89; }
+  .badge.warn { background: #ffe7d1; color: #8a5316; }
+  .badge.ok { background: #ddf3e2; color: #1f7a3d; }
+  .badge.overdue { background: #ffdddd; color: #9c2626; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12.5px; color: #5b6674; margin-bottom: 5px; }
+  .input, .textarea, .select { background: #f6f8fa; border: 1px solid #cfd7e0; border-radius: 6px; padding: 8px 10px; font-size: 13px; color: #424a56; }
+  .input, .select { min-height: 36px; }
+  .textarea { min-height: 70px; }
+  .select { display: inline-block; min-width: 160px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 13px; background: #fff; }
+  th { text-align: left; background: #f1f4f8; color: #5b6674; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #d8dee6; }
+  td { padding: 8px 10px; border-bottom: 1px solid #edf0f4; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+
+  .list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #edf0f4; font-size: 13px; }
+  .list-item:last-child { border-bottom: none; }
+  .li-main { flex: 1; }
+  .li-sub { color: #8b95a1; font-size: 11.5px; margin-top: 2px; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 2px solid #e4e8ee; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { padding: 8px 14px; font-size: 13px; color: #5b6674; border-radius: 6px 6px 0 0; cursor: pointer; }
+  .tab:hover { background: #f1f4f8; }
+  .tab.active { color: #2f5b94; font-weight: 600; border-bottom: 2px solid #2f5b94; margin-bottom: -2px; }
+
+  .drop { border: 2px dashed #b6c0cc; border-radius: 8px; background: #f6f8fa; padding: 22px; text-align: center; color: #8b95a1; font-size: 13px; margin-bottom: 12px; }
+
+  .radio-opt { display: flex; gap: 9px; align-items: flex-start; border: 1px solid #dfe4ea; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; font-size: 13.5px; cursor: pointer; background: #fff; }
+  .radio-opt input { margin-top: 2px; }
+
+  .progress { height: 8px; background: #e4e8ee; border-radius: 4px; overflow: hidden; margin: 8px 0 14px; }
+  .progress i { display: block; height: 100%; background: #2f5b94; }
+
+  .chat { display: flex; gap: 14px; }
+  .chat-list { width: 240px; flex-shrink: 0; }
+  .chat-pane { flex: 1; display: flex; flex-direction: column; }
+  .bubbles { background: #f6f8fa; border: 1px solid #e4e8ee; border-radius: 8px; padding: 12px; min-height: 160px; margin-bottom: 10px; }
+  .bubble { max-width: 70%; padding: 8px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 8px; }
+  .bubble.from-teacher { background: #e3eefb; color: #1d4e89; }
+  .bubble.from-me { background: #2f5b94; color: #fff; margin-left: auto; }
+  .chat-input { display: flex; gap: 8px; }
+  .chat-input .input { flex: 1; }
+
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 90px; padding-top: 6px; }
+  .bars i { flex: 1; background: #b9cbe4; border-radius: 3px 3px 0 0; display: block; }
+
+  .center-wrap { display: flex; justify-content: center; padding-top: 40px; }
+  .login-card { width: 380px; text-align: center; }
+  .or { color: #8b95a1; font-size: 12px; margin: 10px 0; }
+  .hint { color: #8b95a1; font-size: 12px; margin-top: 10px; }
+
+  .user-chip { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13.5px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: #dde5ee; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #5b6674; flex-shrink: 0; }
+
+  .checkbox { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; color: #424a56; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<header class="proto-top">
+  <div class="proto-title">ЭИОС ВГТУ · презентационная версия прототипа интерфейса</div>
+  <nav class="roles">
+    <button class="role-btn" data-role="student">Студент (ключевой)</button>
+    <button class="role-btn" data-role="teacher">Преподаватель</button>
+    <button class="role-btn" data-role="admin">Администратор</button>
+    <button class="role-btn" data-role="methodist">Методист</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-cap">Экраны · <span id="role-name"></span></div>
+    <nav id="nav"></nav>
+    <div class="legend">
+      <span class="swatch" style="background:#2f5b94"></span> синие кнопки — переходы между экранами<br>
+      <span class="swatch" style="background:#f1f4f8;border:1px solid #d8dee6"></span> серые — статичные элементы<br>
+      Пунктирные блоки — условные изображения и данные
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="wf-banner">Эскизный (презентационный) прототип. Содержимое и все данные условные; вымышленные ФИО использованы для наглядности. Переключение разделов интерфейса — кнопками в верхней панели и в списке слева.</div>
+
+    <!-- ================= СТУДЕНТ ================= -->
+
+    <section class="screen" id="s-login">
+      <div class="note">Экран В-01 · Все актёры · UC0 «Аутентифицироваться (единый вход SSO)»</div>
+      <div class="center-wrap">
+        <div class="card login-card">
+          <div class="ph logo">Логотип ЭИОС</div>
+          <h2>Вход в ЭИОС ВГТУ</h2>
+          <div class="field" style="text-align:left"><label>Корпоративная учётная запись</label><div class="input">ivanov.aa</div></div>
+          <div class="field" style="text-align:left"><label>Пароль</label><div class="input">••••••••••</div></div>
+          <button class="btn" data-goto="s-home" style="width:100%">Войти</button>
+          <div class="or">— или —</div>
+          <button class="btn-sec" data-goto="s-home" style="width:100%">Войти через корпоративный аккаунт (SSO)</button>
+          <p class="hint">Забыли пароль? Обратитесь к администратору ЭИОС.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-home">
+      <div class="note">Экран В-02 · Студент · UC4 (контроль оценок), UC5 (календарь дедлайнов), UC6 (уведомления)</div>
+      <div class="user-chip"><div class="avatar">АК</div><div><b>Здравствуйте, Артём!</b><div class="li-sub">2 курс · бакалавриат · очная форма · осенний семестр 2026/27</div></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Ближайшие дедлайны</h3>
+          <div class="list-item"><div class="li-main">Лабораторная работа №3 · Web-технологии<div class="li-sub">срок: 12.11.2026 23:59 · осталось 9 дней</div></div><span class="badge warn">скоро</span><button class="btn" data-goto="s-course">Открыть курс</button></div>
+          <div class="list-item"><div class="li-main">Тест №2 · Базы данных<div class="li-sub">срок: 14.11.2026 23:59</div></div><span class="badge">по расписанию</span><button class="btn" data-goto="s-test">Пройти тест</button></div>
+          <div class="list-item"><div class="li-main">Реферат · Надёжность ИС<div class="li-sub">срок: 25.11.2026</div></div><span class="badge">по расписанию</span><button class="btn" data-goto="s-course">Открыть курс</button></div>
+        </div>
+        <div class="card">
+          <h3>Уведомления</h3>
+          <div class="list-item"><div class="li-main"><span class="badge accent" style="margin-right:6px">оценка</span>Работа «БД. Лабораторная №2» оценена на 90</div><span class="li-sub">09.11 18:04</span></div>
+          <div class="list-item"><div class="li-main"><span class="badge warn" style="margin-right:6px">дедлайн</span>Завтра — срок лабораторной №3 (Web-технологии)</div><span class="li-sub">09.11 09:00</span></div>
+          <div class="list-item"><div class="li-main"><span class="badge" style="margin-right:6px">объявление</span>Перенос пары по БД на 15:30</div><span class="li-sub">08.11 12:10</span></div>
+          <div class="btn-row" style="margin-top:10px"><button class="btn-sec" data-goto="s-notif">Все уведомления и настройки</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Мои курсы</h3>
+        <div class="grid3">
+          <div class="card" style="margin:0"><div class="ph" style="height:52px;margin-bottom:8px">обложка</div><b style="font-size:13.5px">Web-технологии</b><div class="li-sub">3 кредита · лекции, лаб.</div><button class="btn-sec" data-goto="s-course" style="margin-top:8px">Открыть</button></div>
+          <div class="card" style="margin:0"><div class="ph" style="height:52px;margin-bottom:8px">обложка</div><b style="font-size:13.5px">Базы данных</b><div class="li-sub">4 кредита · лекции, лаб.</div><button class="btn-sec" data-goto="s-course" style="margin-top:8px">Открыть</button></div>
+          <div class="card" style="margin:0"><div class="ph" style="height:52px;margin-bottom:8px">обложка</div><b style="font-size:13.5px">Надёжность информационных систем</b><div class="li-sub">3 кредита · семинары</div><button class="btn-sec" data-goto="s-course" style="margin-top:8px">Открыть</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-course">
+      <div class="note">Экран В-03 · Студент · UC1 (материалы), UC2 (вход к сдаче), UC3 (вход к тесту) — «единое окно дисциплины»</div>
+      <h1>Web-технологии</h1>
+      <div class="sub">3 курс · осенний семестр · преподаватель: Смирнова Е. В.</div>
+      <div class="tabs">
+        <div class="tab">Материалы</div>
+        <div class="tab active">Задания</div>
+        <div class="tab" data-goto="s-grades">Оценки</div>
+        <div class="tab" data-goto="s-announce">Обсуждения</div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Текущее задание</h3>
+          <b style="font-size:14px">Лабораторная работа №3. Серверная часть web-приложения</b>
+          <p style="font-size:13px;color:#5b6674;margin:8px 0">Разработать REST API согласно варианту. Оформить отчёт, приложить архив с исходным кодом.</p>
+          <div class="list-item" style="border:none;padding-left:0"><div class="li-main"><div class="li-sub">дедлайн</div><b>12.11.2026 23:59</b></div><span class="badge overdue">не сдано</span><button class="btn" data-goto="s-submit">Сдать работу</button></div>
+        </div>
+        <div class="card">
+          <h3>Тестирование</h3>
+          <div class="list-item" style="border:none;padding-left:0"><div class="li-main">Тест по разделу 2 «Клиент-серверные технологии»<div class="li-sub">10 вопросов · 30 минут · 2 попытки</div></div><button class="btn" data-goto="s-test">Пройти тест</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Материалы курса</h3>
+        <div class="list-item"><div class="li-main">Лекция 5. Клиент-серверные технологии.pdf</div><span class="badge">PDF · 2,1 МБ</span><span class="btn-ghost">Скачать</span></div>
+        <div class="list-item"><div class="li-main">Методические указания к лабораторным работам.docx</div><span class="badge">DOCX · 0,8 МБ</span><span class="btn-ghost">Скачать</span></div>
+        <div class="list-item"><div class="li-main">Примеры кода (репозиторий).zip</div><span class="badge">ZIP · 5,4 МБ</span><span class="btn-ghost">Скачать</span></div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-submit">
+      <div class="note">Экран В-04 · Студент · UC2 «Сдавать работы»</div>
+      <h1>Сдача работы</h1>
+      <div class="sub">Лабораторная работа №3 · Web-технологии</div>
+      <div class="card" style="max-width:640px">
+        <div class="field"><label>Задание</label><div class="input">Лабораторная работа №3. Серверная часть web-приложения</div></div>
+        <div class="field"><label>Комментарий преподавателю</label><div class="textarea">Вариант 4. Отчёт и исходный код в архиве.</div></div>
+        <div class="drop">Перетащите файл сюда или нажмите для выбора<br>допустимые форматы: pdf, zip, 7z · до 20 МБ</div>
+        <div class="list-item" style="border:1px solid #dfe4ea;border-radius:6px;padding:8px 12px;margin-bottom:14px"><div class="li-main">otchet_lab3_var4.pdf<div class="li-sub">1,4 МБ · готов к отправке</div></div><span class="badge ok">файл выбран</span></div>
+        <div class="toolbar"><span class="badge warn">до 12.11.2026 23:59 · осталось 9 дней</span></div>
+        <div class="btn-row">
+          <button class="btn" data-goto="s-course">Отправить работу</button>
+          <button class="btn-sec" data-goto="s-course">Отмена</button>
+        </div>
+        <p class="hint">После отправки статус работы изменится на «На проверке» — следить за ним можно на экране курса.</p>
+      </div>
+    </section>
+
+    <section class="screen" id="s-test">
+      <div class="note">Экран В-05 · Студент · UC3 «Проходить тестирование» (защита от обрыва сессии — требование персонажа «Студент»)</div>
+      <h1>Тест: Клиент-серверные технологии</h1>
+      <div class="sub">Web-технологии · раздел 2</div>
+      <div class="card" style="max-width:700px">
+        <div class="toolbar"><span class="badge accent">Вопрос 3 из 10</span><span class="badge">осталось: 00:27:41</span><span class="badge ok">ответы сохраняются автоматически</span></div>
+        <div class="progress"><i style="width:30%"></i></div>
+        <p style="font-size:14.5px;font-weight:600;margin-bottom:12px">Какой протокол используется для передачи гипертекста между web-сервером и браузером?</p>
+        <label class="radio-opt"><input type="radio" name="q"> FTP — протокол передачи файлов</label>
+        <label class="radio-opt"><input type="radio" name="q" checked> HTTP — протокол передачи гипертекста</label>
+        <label class="radio-opt"><input type="radio" name="q"> SMTP — протокол отправки почты</label>
+        <label class="radio-opt"><input type="radio" name="q"> Telnet — протокол удалённого доступа</label>
+        <div class="btn-row" style="margin-top:14px">
+          <span class="btn-ghost">← Предыдущий</span>
+          <span class="btn" style="cursor:default">Следующий вопрос →</span>
+          <button class="btn-sec" data-goto="s-grades">Завершить тест</button>
+        </div>
+        <p class="hint">При обрыве соединения тест продолжится с этого же вопроса; ответы сохранены на сервере.</p>
+      </div>
+    </section>
+
+    <section class="screen" id="s-grades">
+      <div class="note">Экран В-06 · Студент · UC4 «Просматривать оценки и статусы проверки»</div>
+      <h1>Успеваемость</h1>
+      <div class="sub">2 курс · осенний семестр 2026/27</div>
+      <div class="card">
+        <table>
+          <tr><th>Дисциплина</th><th>Форма контроля</th><th>Баллы</th><th>Оценка</th><th>Статус</th></tr>
+          <tr><td>Web-технологии</td><td>лабораторные + тесты</td><td>54 / 100</td><td>—</td><td><span class="badge warn">3 работы на проверке</span></td></tr>
+          <tr><td>Базы данных</td><td>лабораторные + зачёт</td><td>71 / 100</td><td>зач.</td><td><span class="badge ok">идёт семестр</span></td></tr>
+          <tr><td>Надёжность информационных систем</td><td>реферат + экзамен</td><td>40 / 100</td><td>—</td><td><span class="badge">реферат не сдан</span></td></tr>
+        </table>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Итоги</h3>
+          <div class="list-item" style="border:none;padding-left:0"><div class="li-main">Средний балл за семестр</div><b>83</b></div>
+          <div class="list-item" style="border:none;padding-left:0"><div class="li-main">Академические задолженности</div><span class="badge ok">0</span></div>
+        </div>
+        <div class="card"><h3>Действия</h3>
+          <div class="btn-row"><span class="btn-ghost">Выгрузить успеваемость (PDF)</span><button class="btn-sec" data-goto="s-home">На главную</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-notif">
+      <div class="note">Экран В-07 · Студент · UC6 «Получать уведомления о дедлайнах, оценках, объявлениях»</div>
+      <h1>Уведомления</h1>
+      <div class="sub">все события · непрочитанных: 3</div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Лента</h3>
+          <div class="list-item"><div class="li-main"><span class="badge warn" style="margin-right:6px">дедлайн</span>Завтра — срок лабораторной №3 (Web-технологии)</div><span class="li-sub">сегодня 09:00</span></div>
+          <div class="list-item"><div class="li-main"><span class="badge accent" style="margin-right:6px">оценка</span>Работа «БД. Лабораторная №2» оценена на 90</div><span class="li-sub">вчера 18:04</span></div>
+          <div class="list-item"><div class="li-main"><span class="badge" style="margin-right:6px">объявление</span>Перенос пары по БД на 15:30 (Смирнова Е. В.)</div><span class="li-sub">вчера 12:10</span></div>
+          <div class="list-item"><div class="li-main"><span class="badge accent" style="margin-right:6px">оценка</span>Тест «Надёжность ИС №1» — 88 баллов</div><span class="li-sub">07.11 10:22</span></div>
+          <div class="btn-row" style="margin-top:10px"><span class="btn-ghost">Отметить все прочитанными</span></div>
+        </div>
+        <div class="card">
+          <h3>Настройки доставки</h3>
+          <label class="checkbox"><input type="checkbox" checked> Push-уведомления на мобильном устройстве</label>
+          <label class="checkbox"><input type="checkbox" checked> Дублирование на e-mail</label>
+          <label class="checkbox"><input type="checkbox"> Недельный дайджест дедлайнов</label>
+          <label class="checkbox"><input type="checkbox" checked> Уведомлять за 24 и за 3 часа до дедлайна</label>
+          <div class="btn-row" style="margin-top:10px"><span class="btn" style="cursor:default">Сохранить</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="s-announce">
+      <div class="note">Экран В-08 · Студент · UC7 «Читать объявления и переписку»</div>
+      <h1>Объявления и переписка</h1>
+      <div class="sub">переписка с преподавателями в рамках курса — замена сторонних мессенджеров</div>
+      <div class="chat">
+        <div class="card chat-list">
+          <h3>Обсуждения</h3>
+          <div class="list-item" style="background:#e3eefb;border-radius:6px"><div class="li-main"><b>Web-технологии</b><div class="li-sub">Смирнова Е. В. · объявление</div></div><span class="badge accent">1</span></div>
+          <div class="list-item"><div class="li-main">Базы данных<div class="li-sub">Петров И. С. · вопрос по ДЗ</div></div></div>
+          <div class="list-item"><div class="li-main">Группа БТ-221<div class="li-sub">староста · организационное</div></div></div>
+        </div>
+        <div class="card chat-pane">
+          <h3>Смирнова Елена Викторовна · Web-технологии</h3>
+          <div class="bubbles">
+            <div class="bubble from-teacher">Приём лабораторной работы №3 — до 12.11 включительно. Архив прикладывайте к отчёту.</div>
+            <div class="bubble from-me">Елена Викторовна, добрый день! Можно сдать работу на день позже по уважительной причине?</div>
+            <div class="bubble from-teacher">Да, до 13.11 — напишите в ответ на это сообщение, я продлю срок вам индивидуально.</div>
+          </div>
+          <div class="chat-input"><div class="input">Введите сообщение…</div><span class="btn" style="cursor:default">Отправить</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ПРЕПОДАВАТЕЛЬ ================= -->
+
+    <section class="screen" id="t-home">
+      <div class="note">Экран В-09 · Преподаватель · UC8 (размещение материалов), UC9 (вход к проверке), UC12 (вход к компоновке тестов)</div>
+      <div class="user-chip"><div class="avatar">СЕ</div><div><b>Смирнова Елена Викторовна</b><div class="li-sub">доцент кафедры · 4 дисциплины · 6 групп</div></div></div>
+      <div class="btn-row" style="margin-bottom:14px">
+        <span class="btn" style="cursor:default">Загрузить материалы (пакетно)</span>
+        <button class="btn-sec" data-goto="t-works">Проверить работы</button>
+        <button class="btn-sec" data-goto="t-analytics">Аналитика и тесты</button>
+      </div>
+      <div class="card">
+        <h3>Требуют проверки</h3>
+        <table>
+          <tr><th>Группа</th><th>Дисциплина</th><th>Задание</th><th>Сдано</th><th>Непроверено</th><th></th></tr>
+          <tr><td>БТ-221</td><td>Web-технологии</td><td>Лабораторная №3</td><td>24 / 26</td><td><span class="badge warn">18</span></td><td><button class="btn" data-goto="t-works">Перейти</button></td></tr>
+          <tr><td>БТ-222</td><td>Web-технологии</td><td>Лабораторная №3</td><td>19 / 25</td><td><span class="badge warn">11</span></td><td><button class="btn" data-goto="t-works">Перейти</button></td></tr>
+          <tr><td>МП-311</td><td>Базы данных</td><td>РГР №1</td><td>12 / 14</td><td><span class="badge ok">0</span></td><td><button class="btn-sec" data-goto="t-works">Перейти</button></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Мои курсы</h3>
+        <div class="list-item"><div class="li-main">Web-технологии · БТ-221, БТ-222<div class="li-sub">обновлено 09.11 · материалы: 24 файла</div></div><span class="btn-ghost">Открыть</span></div>
+        <div class="list-item"><div class="li-main">Базы данных · МП-311<div class="li-sub">обновлено 08.11 · материалы: 31 файл</div></div><span class="btn-ghost">Открыть</span></div>
+      </div>
+    </section>
+
+    <section class="screen" id="t-works">
+      <div class="note">Экран В-10 · Преподаватель · UC9 (приём и проверка), UC10 (оценки, в т. ч. массовые), UC11 (ведомость, выгрузка)</div>
+      <h1>Проверка работ</h1>
+      <div class="sub">Web-технологии · БТ-221 · Лабораторная №3</div>
+      <div class="toolbar">
+        <span class="select">Группа: БТ-221</span>
+        <span class="select">Задание: Лабораторная №3</span>
+        <span class="select">Статус: сдано</span>
+        <label class="checkbox" style="margin:0"><input type="checkbox"> только непроверенные</label>
+      </div>
+      <div class="toolbar">
+        <label class="checkbox" style="margin:0"><input type="checkbox" checked> Выбрать все</label>
+        <span class="btn-ghost">Скачать выбранные работы (ZIP)</span>
+        <span class="btn" style="cursor:default">Выставить оценки выбранным</span>
+        <span class="btn-sec">Выгрузить ведомость (Excel)</span>
+      </div>
+      <div class="card">
+        <table>
+          <tr><th></th><th>Студент</th><th>Дата сдачи</th><th>Файл</th><th>Оценка</th><th>Статус</th></tr>
+          <tr><td><input type="checkbox" checked></td><td>Иванов А. А.</td><td>09.11 21:40</td><td>otchet_lab3_var4.pdf</td><td><span class="input" style="min-height:30px;padding:4px 8px;max-width:70px">90</span></td><td><span class="badge warn">на проверке</span></td></tr>
+          <tr><td><input type="checkbox" checked></td><td>Кузнецова М. С.</td><td>09.11 22:05</td><td>lab3_kuznetsova.zip</td><td><span class="input" style="min-height:30px;padding:4px 8px;max-width:70px">—</span></td><td><span class="badge warn">на проверке</span></td></tr>
+          <tr><td><input type="checkbox" checked></td><td>Соколов Д. В.</td><td>08.11 18:12</td><td>var2_lab3.pdf</td><td><span class="input" style="min-height:30px;padding:4px 8px;max-width:70px">85</span></td><td><span class="badge ok">проверено</span></td></tr>
+          <tr><td><input type="checkbox"></td><td>Фёдорова А. И.</td><td>—</td><td>—</td><td>—</td><td><span class="badge overdue">не сдано</span></td></tr>
+        </table>
+        <p class="hint">Оценки вводятся списком и сохраняются одной операцией; журнал и ведомость выгружаются в Excel без ручного переноса.</p>
+      </div>
+    </section>
+
+    <section class="screen" id="t-analytics">
+      <div class="note">Экран В-11 · Преподаватель · UC14 (аналитика успеваемости), UC12 (компоновка тестов)</div>
+      <h1>Аналитика группы</h1>
+      <div class="sub">Web-технологии · БТ-221</div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Динамика сдачи работ по неделям</h3>
+          <div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:72%"></i><i style="height:60%"></i><i style="height:84%"></i><i style="height:70%"></i><i style="height:92%"></i></div>
+          <div class="li-sub" style="text-align:center">недели сентября — ноября</div>
+        </div>
+        <div class="card">
+          <h3>Распределение оценок</h3>
+          <div class="bars"><i style="height:20%"></i><i style="height:38%"></i><i style="height:64%"></i><i style="height:88%"></i><i style="height:45%"></i></div>
+          <div class="li-sub" style="text-align:center">2 · 3 · 4 · 5 · не аттестовано</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Группа риска</h3>
+          <table>
+            <tr><th>Студент</th><th>Несданных работ</th><th>Средний балл</th><th></th></tr>
+            <tr><td>Фёдорова А. И.</td><td><span class="badge overdue">3</span></td><td>48</td><td><span class="btn-ghost">Написать</span></td></tr>
+            <tr><td>Гусев П. Р.</td><td><span class="badge warn">2</span></td><td>55</td><td><span class="btn-ghost">Написать</span></td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Тесты курса</h3>
+          <div class="list-item"><div class="li-main">Тест по разделу 2<div class="li-sub">10 вопросов · доступен до 14.11 · сдали: 19</div></div><span class="btn-ghost">Редактировать</span></div>
+          <div class="btn-row" style="margin-top:10px"><span class="btn" style="cursor:default">Создать тест (конструктор)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= АДМИНИСТРАТОР ================= -->
+
+    <section class="screen" id="a-home">
+      <div class="note">Экран В-12 · Администратор · UC15 (учётные записи), UC16 (курсы), UC17 (синхронизация с ИС «Контингент»), UC18 (обращения), UC19 (мониторинг)</div>
+      <h1>Администрирование ЭИОС</h1>
+      <div class="sub">отдел дистанционных образовательных технологий</div>
+      <div class="tabs">
+        <div class="tab active">Пользователи</div>
+        <div class="tab">Курсы и закрепления</div>
+        <div class="tab">Синхронизация</div>
+        <div class="tab">Обращения</div>
+        <div class="tab">Мониторинг</div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <span class="btn-ghost">Добавить пользователя</span>
+          <span class="btn-ghost">Импорт из файла</span>
+          <span class="select">Роль: все</span>
+          <span class="select">Статус: активные</span>
+        </div>
+        <table>
+          <tr><th>ФИО</th><th>Роль</th><th>Группа / подразделение</th><th>Последний вход</th><th>Статус</th></tr>
+          <tr><td>Иванов Артём Алексеевич</td><td>студент</td><td>БТ-221</td><td>сегодня 08:52</td><td><span class="badge ok">активен</span></td></tr>
+          <tr><td>Смирнова Елена Викторовна</td><td>преподаватель</td><td>кафедра ИС</td><td>сегодня 09:10</td><td><span class="badge ok">активен</span></td></tr>
+          <tr><td>Орлова Ольга Сергеевна</td><td>методист</td><td>учебный отдел</td><td>вчера 17:31</td><td><span class="badge ok">активен</span></td></tr>
+          <tr><td>Никитин Роман Олегович</td><td>студент</td><td>МП-311</td><td>05.11</td><td><span class="badge">приостановлен</span></td></tr>
+        </table>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <h3>Синхронизация с ИС «Контингент»</h3>
+          <div class="list-item" style="border:none;padding-left:0"><div class="li-main">Последняя синхронизация<div class="li-sub">03.11.2026 06:00 · успешно · обновлено 312 записей</div></div><span class="badge ok">успешно</span></div>
+          <label class="checkbox"><input type="checkbox" checked> Автоматически ежедневно в 06:00</label>
+          <div class="btn-row" style="margin-top:8px"><span class="btn" style="cursor:default">Синхронизировать сейчас</span></div>
+        </div>
+        <div class="card">
+          <h3>Обращения пользователей</h3>
+          <div class="list-item" style="border:none;padding-left:0"><div class="li-main">Открытые<div class="li-sub">5 · старейшему — 2 дня</div></div><span class="badge warn">5</span></div>
+          <div class="list-item" style="border:none;padding-left:0"><div class="li-main">В работе</div><span class="badge accent">2</span></div>
+          <div class="btn-row" style="margin-top:8px"><span class="btn-ghost">Открыть журнал заявок</span></div>
+        </div>
+        <div class="card">
+          <h3>Мониторинг системы</h3>
+          <div class="bars" style="height:70px"><i style="height:30%"></i><i style="height:34%"></i><i style="height:28%"></i><i style="height:42%"></i><i style="height:88%"></i><i style="height:96%"></i><i style="height:91%"></i><i style="height:40%"></i></div>
+          <div class="li-sub" style="margin-bottom:8px">нагрузка за неделю · пик — вечер сессии</div>
+          <span class="badge warn">прогноз нагрузки в сессию: высокий</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= МЕТОДИСТ ================= -->
+
+    <section class="screen" id="m-reports">
+      <div class="note">Экран В-13 · Методист · UC14 (аналитика), UC20 «Формировать отчёты по успеваемости», UC21 «Выгружать отчёты в Excel» (extend)</div>
+      <h1>Отчёты по успеваемости</h1>
+      <div class="sub">учебный отдел · типовые отчёты без ручной консолидации</div>
+      <div class="card">
+        <h3>Параметры отчёта</h3>
+        <div class="toolbar">
+          <span class="select">Семестр: осенний 2026/27</span>
+          <span class="select">Группа: все группы ИС-направления</span>
+          <span class="select">Дисциплина: все</span>
+          <label class="checkbox" style="margin:0"><input type="checkbox" checked> выделять группу риска</label>
+        </div>
+        <div class="btn-row">
+          <span class="btn" style="cursor:default">Сформировать отчёт</span>
+          <span class="btn-ghost">Сохранить как шаблон</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between">
+          <h3 style="margin:0">Предпросмотр · успеваемость на 09.11.2026</h3>
+          <div class="btn-row"><span class="btn" style="cursor:default">Выгрузить в Excel</span><span class="btn-ghost">Выгрузить в PDF</span></div>
+        </div>
+        <table>
+          <tr><th>Группа</th><th>Дисциплина</th><th>Средний балл</th><th>Задолженности</th><th>Группа риска</th><th>Ход сдачи</th></tr>
+          <tr><td>БТ-221</td><td>Web-технологии</td><td>78</td><td>3</td><td><span class="badge warn">2 студента</span></td><td>92 %</td></tr>
+          <tr><td>БТ-222</td><td>Web-технологии</td><td>74</td><td>5</td><td><span class="badge warn">3 студента</span></td><td>88 %</td></tr>
+          <tr><td>МП-311</td><td>Базы данных</td><td>85</td><td>0</td><td><span class="badge ok">—</span></td><td>100 %</td></tr>
+        </table>
+        <p class="hint">Отчёт формируется из данных журналов дисциплин без запросов к преподавателям; выгрузка в Excel — необязательный шаг (расширение сценария).</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  var SCREENS = {
+    's-login':     'В-01 · Вход (SSO)',
+    's-home':      'В-02 · Главная студента',
+    's-course':    'В-03 · Курс (единое окно)',
+    's-submit':    'В-04 · Сдача работы',
+    's-test':      'В-05 · Тестирование',
+    's-grades':    'В-06 · Успеваемость',
+    's-notif':     'В-07 · Уведомления',
+    's-announce':  'В-08 · Объявления, переписка',
+    't-home':      'В-09 · Кабинет преподавателя',
+    't-works':     'В-10 · Проверка работ',
+    't-analytics': 'В-11 · Аналитика, тесты',
+    'a-home':      'В-12 · Администрирование',
+    'm-reports':   'В-13 · Отчёты'
+  };
+  var ROLES = {
+    student:  { name: 'Студент',       screens: ['s-login','s-home','s-course','s-submit','s-test','s-grades','s-notif','s-announce'] },
+    teacher:  { name: 'Преподаватель', screens: ['t-home','t-works','t-analytics'] },
+    admin:    { name: 'Администратор', screens: ['a-home'] },
+    methodist:{ name: 'Методист',      screens: ['m-reports'] }
+  };
+  var currentRole = null;
+
+  function showScreen(id) {
+    var sections = document.querySelectorAll('.screen');
+    for (var i = 0; i < sections.length; i++) {
+      sections[i].classList.toggle('active', sections[i].id === id);
+    }
+    var links = document.querySelectorAll('#nav a');
+    for (var j = 0; j < links.length; j++) {
+      links[j].classList.toggle('active', links[j].getAttribute('data-goto') === id);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function showRole(role) {
+    currentRole = role;
+    var tabs = document.querySelectorAll('.role-btn');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', tabs[i].getAttribute('data-role') === role);
+    }
+    document.getElementById('role-name').textContent = ROLES[role].name;
+    var nav = document.getElementById('nav');
+    nav.innerHTML = '';
+    ROLES[role].screens.forEach(function(id) {
+      var a = document.createElement('a');
+      a.setAttribute('data-goto', id);
+      a.textContent = SCREENS[id];
+      nav.appendChild(a);
+    });
+    showScreen(ROLES[role].screens[0]);
+  }
+
+  document.addEventListener('click', function(e) {
+    var gotoEl = e.target.closest('[data-goto]');
+    if (gotoEl) { showScreen(gotoEl.getAttribute('data-goto')); return; }
+    var roleEl = e.target.closest('[data-role]');
+    if (roleEl) { showRole(roleEl.getAttribute('data-role')); }
+  });
+
+  showRole('student');
+</script>
+</body>
+</html>
