@@ -1,0 +1,16 @@
+{
+  "jobs": [
+    {"id": 1, "duration": 3, "due": 4},
+    {"id": 2, "duration": 4, "due": 8},
+    {"id": 3, "duration": 2, "due": 3},
+    {"id": 4, "duration": 5, "due": 9},
+    {"id": 5, "duration": 6, "due": 15},
+    {"id": 6, "duration": 1, "due": 2},
+    {"id": 7, "duration": 8, "due": 12},
+    {"id": 8, "duration": 2, "due": 7},
+    {"id": 9, "duration": 4, "due": 10},
+    {"id": 10, "duration": 3, "due": 5},
+    {"id": 11, "duration": 7, "due": 18},
+    {"id": 12, "duration": 5, "due": 14}
+  ]
+}
